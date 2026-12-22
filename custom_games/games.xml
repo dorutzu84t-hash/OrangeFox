@@ -1,0 +1,146 @@
+<?xml version="1.0"?>
+<recovery>
+	<pages>
+		<!-- Pagina principala pentru Jocuri -->
+		<page name="games_menu">
+			<template name="header"/>
+			<text style="text_l">
+				<placement x="50" y="150"/>
+				<text>Jocuri OrangeFox</text>
+			</text>
+
+			<!-- Buton catre X-0 -->
+			<button style="main_button">
+				<placement x="100" y="300" w="880" h="120"/>
+				<text>Joaca X si 0</text>
+				<actions>
+					<action function="game_xo_reset"/>
+					<action function="page">game_xo</action>
+				</actions>
+			</button>
+
+			<!-- Buton catre Quiz -->
+			<button style="main_button">
+				<placement x="100" y="460" w="880" h="120"/>
+				<text>Joaca Quiz Android</text>
+				<actions>
+					<action function="game_quiz_start"/>
+					<action function="page">game_quiz</action>
+				</actions>
+			</button>
+
+			<button style="main_button">
+				<placement x="100" y="1700" w="880" h="100"/>
+				<text>Inapoi</text>
+				<action function="page">main</action>
+			</button>
+		</page>
+
+		<!-- Ecranul de joc X si 0 (Grila 3x3) -->
+		<page name="game_xo">
+			<template name="header"/>
+			<text style="text_m">
+				<placement x="50" y="150"/>
+				<text>%xo_status%</text>
+			</text>
+
+			<!-- Randul 1 -->
+			<button style="main_button">
+				<placement x="140" y="300" w="240" h="240"/>
+				<text>%xo_0%</text>
+				<action function="game_xo_press">0</action>
+			</button>
+			<button style="main_button">
+				<placement x="420" y="300" w="240" h="240"/>
+				<text>%xo_1%</text>
+				<action function="game_xo_press">1</action>
+			</button>
+			<button style="main_button">
+				<placement x="700" y="300" w="240" h="240"/>
+				<text>%xo_2%</text>
+				<action function="game_xo_press">2</action>
+			</button>
+
+			<!-- Randul 2 -->
+			<button style="main_button">
+				<placement x="140" y="580" w="240" h="240"/>
+				<text>%xo_3%</text>
+				<action function="game_xo_press">3</action>
+			</button>
+			<button style="main_button">
+				<placement x="420" y="580" w="240" h="240"/>
+				<text>%xo_4%</text>
+				<action function="game_xo_press">4</action>
+			</button>
+			<button style="main_button">
+				<placement x="700" y="580" w="240" h="240"/>
+				<text>%xo_5%</text>
+				<action function="game_xo_press">5</action>
+			</button>
+
+			<!-- Randul 3 -->
+			<button style="main_button">
+				<placement x="140" y="860" w="240" h="240"/>
+				<text>%xo_6%</text>
+				<action function="game_xo_press">6</action>
+			</button>
+			<button style="main_button">
+				<placement x="420" y="860" w="240" h="240"/>
+				<text>%xo_7%</text>
+				<action function="game_xo_press">7</action>
+			</button>
+			<button style="main_button">
+				<placement x="700" y="860" w="240" h="240"/>
+				<text>%xo_8%</text>
+				<action function="game_xo_press">8</action>
+			</button>
+
+			<!-- Reset si Inapoi -->
+			<button style="main_button">
+				<placement x="100" y="1300" w="880" h="110"/>
+				<text>Reseteaza Jocul</text>
+				<action function="game_xo_reset"/>
+			</button>
+			<button style="main_button">
+				<placement x="100" y="1450" w="880" h="110"/>
+				<text>Inapoi la Meniu</text>
+				<action function="page">games_menu</action>
+			</button>
+		</page>
+
+		<!-- Ecranul de joc Quiz -->
+		<page name="game_quiz">
+			<template name="header"/>
+			<text style="text_m">
+				<placement x="50" y="160"/>
+				<text>Scor: %quiz_score%</text>
+			</text>
+			<text style="text_m">
+				<placement x="50" y="260"/>
+				<text>%quiz_question%</text>
+			</text>
+
+			<button style="main_button">
+				<placement x="100" y="450" w="880" h="120"/>
+				<text>%quiz_ans_1%</text>
+				<action function="game_quiz_answer">1</action>
+			</button>
+			<button style="main_button">
+				<placement x="100" y="610" w="880" h="120"/>
+				<text>%quiz_ans_2%</text>
+				<action function="game_quiz_answer">2</action>
+			</button>
+			<button style="main_button">
+				<placement x="100" y="770" w="880" h="120"/>
+				<text>%quiz_ans_3%</text>
+				<action function="game_quiz_answer">3</action>
+			</button>
+
+			<button style="main_button">
+				<placement x="100" y="1450" w="880" h="110"/>
+				<text>Inapoi la Meniu</text>
+				<action function="page">games_menu</action>
+			</button>
+		</page>
+	</pages>
+</recovery>
