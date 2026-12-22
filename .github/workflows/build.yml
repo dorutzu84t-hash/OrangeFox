@@ -1,0 +1,45 @@
+name: Build OrangeFox Recovery
+
+on:
+  workflow_dispatch: # Permite pornirea manuală printr-un buton
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04 # Sistemul de operare al serverului
+    steps:
+      - name: Eliberare spațiu pe disc
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          df -h
+
+      - name: Instalare pachete necesare
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git aria2 curl python3 python-is-python3 zip
+
+      - name: Descărcare cod sursă OrangeFox
+        run: |
+          mkdir ~/fox_12.1
+          cd ~/fox_12.1
+          git clone https://gitlab.com
+          cd sync
+          ./orangefox_sync.sh --branch 12.1 --path ~/fox_12.1
+
+      - name: Descărcare Device Tree (A05s)
+        run: |
+          git clone <LINK_CATRE_DEVICE_TREE_UL_TAU> ~/fox_12.1/device/samsung/a05s
+
+      - name: Compilare OrangeFox
+        run: |
+          cd ~/fox_12.1
+          source build/envsetup.sh
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export FOX_BUILD_DEVICE=a05s
+          lunch twrp_a05s-eng
+          mka recoveryimage
+
+      - name: Încărcare fișier rezultat
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-a05s
+          path: ~/fox_12.1/out/target/product/a05s/OrangeFox*.zip
