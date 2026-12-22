@@ -1,45 +1,37 @@
-name: Build OrangeFox Recovery
-
+name: Build OrangeFox
 on:
-  workflow_dispatch: # Permite pornirea manuală printr-un buton
+  workflow_dispatch:
 
 jobs:
-  build:
-    runs-on: ubuntu-22.04 # Sistemul de operare al serverului
+  compile:
+    runs-on: ubuntu-22.04
     steps:
-      - name: Eliberare spațiu pe disc
+      - uses: actions/checkout@v4
+      - name: Curatare spatiu
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      - name: Unelte Linux
+        run: sudo apt-get update && sudo apt-get install -y git aria2 curl python3 python-is-python3 zip
+      - name: Sursa OrangeFox
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
-          df -h
-
-      - name: Instalare pachete necesare
+          mkdir -p ~/fox && cd ~/fox
+          git clone https://github.com/dorutzu84t-hash/OrangeFox/ && cd sync
+          ./orangefox_sync.sh --branch 12.1 --path ~/fox
+      - name: Device Tree A05s
+        run: git clone https://github.com/dorutzu84t-hash/OrangeFox/ ~/fox/device/samsung/a05s
+      - name: Injectare jocuri
         run: |
-          sudo apt-get update
-          sudo apt-get install -y git aria2 curl python3 python-is-python3 zip
-
-      - name: Descărcare cod sursă OrangeFox
+          cp custom_games/games.xml ~/fox/bootable/recovery/gui/theme/common/portrait/pages/games.xml
+          cp custom_games/jocuri_logic.cpp ~/fox/bootable/recovery/gui/jocuri_logic.cpp
+          sed -i 's|</pages>|<include>pages/games.xml</include>\n</pages>|g' ~/fox/bootable/recovery/gui/theme/common/portrait/ui.xml
+          sed -i '1i #include "jocuri_logic.cpp"' ~/fox/bootable/recovery/gui/action.cpp
+          sed -i 's|int GUIAction::doAction(Action action)|int GUIAction::doAction(Action action) {\n\thandle_custom_games(action.mFunction, action.mArg);|g' ~/fox/bootable/recovery/gui/action.cpp
+      - name: Compilare
         run: |
-          mkdir ~/fox_12.1
-          cd ~/fox_12.1
-          git clone https://gitlab.com
-          cd sync
-          ./orangefox_sync.sh --branch 12.1 --path ~/fox_12.1
-
-      - name: Descărcare Device Tree (A05s)
-        run: |
-          git clone <LINK_CATRE_DEVICE_TREE_UL_TAU> ~/fox_12.1/device/samsung/a05s
-
-      - name: Compilare OrangeFox
-        run: |
-          cd ~/fox_12.1
-          source build/envsetup.sh
-          export ALLOW_MISSING_DEPENDENCIES=true
-          export FOX_BUILD_DEVICE=a05s
-          lunch twrp_a05s-eng
-          mka recoveryimage
-
-      - name: Încărcare fișier rezultat
+          cd ~/fox && source build/envsetup.sh
+          export ALLOW_MISSING_DEPENDENCIES=true FOX_BUILD_DEVICE=a05s
+          lunch twrp_a05s-eng && mka recoveryimage
+      - name: Salvare arhiva
         uses: actions/upload-artifact@v4
         with:
           name: OrangeFox-a05s
-          path: ~/fox_12.1/out/target/product/a05s/OrangeFox*.zip
+          path: ~/fox/out/target/product/a05s/OrangeFox*.zip
